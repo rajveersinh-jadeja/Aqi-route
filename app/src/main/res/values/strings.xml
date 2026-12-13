@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">AirPulse</string>
+    <string name="nav_map">AQI Map</string>
+    <string name="nav_today">Live Air</string>
+    <string name="nav_activities">Advice</string>
+    <string name="nav_alerts">Alerts</string>
+    <string name="search_city_hint">Search city or neighborhood…</string>
+    <string name="scan_area">Scan Area</string>
+    <string name="my_location">My Location</string>
+    <string name="alert_channel_name">High Pollution Alerts</string>
+    <string name="alert_channel_desc">Real-time notifications when air quality exceeds your safety threshold.</string>
+</resources>

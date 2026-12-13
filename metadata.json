@@ -1,0 +1,6 @@
+{
+  "name": "AirPulse",
+  "description": "Interactive real-time AQI map with live air quality updates, personalized outdoor activity recommendations, health precautions, and high pollution alerts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
