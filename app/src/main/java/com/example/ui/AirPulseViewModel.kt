@@ -86,7 +86,11 @@ data class AirPulseUiState(
     val activityAdvice: List<OutdoorActivityAdvice> = emptyList(),
     val healthPrecautions: List<HealthPrecaution> = emptyList(),
     val quickVerdict: String = "Loading live air quality…",
-    val snackbarMessage: String? = null
+    val snackbarMessage: String? = null,
+    // API Key
+    val apiKey: String = "",
+    val isApiKeyLoaded: Boolean = false,
+    val showApiKeyPrompt: Boolean = false
 ) {
     val isActiveLocationSaved: Boolean
         get() = monitoredLocations.any {
@@ -122,6 +126,44 @@ class AirPulseViewModel(application: Application) : AndroidViewModel(application
     init {
         PollutionNotificationHelper.ensureNotificationChannel(appContext)
         observePreferences()
+        observeApiKey()
+    }
+
+    private fun observeApiKey() {
+        viewModelScope.launch {
+            prefsRepo.apiKeyFlow.collect { storedKey ->
+                _uiState.update { state ->
+                    val shouldPrompt = !state.isApiKeyLoaded && storedKey.isBlank()
+                    state.copy(
+                        apiKey = storedKey,
+                        isApiKeyLoaded = true,
+                        showApiKeyPrompt = if (shouldPrompt) true else state.showApiKeyPrompt
+                    )
+                }
+            }
+        }
+    }
+
+    fun saveApiKey(key: String) {
+        val trimmed = key.trim()
+        viewModelScope.launch {
+            prefsRepo.updateApiKey(trimmed)
+            _uiState.update {
+                it.copy(
+                    apiKey = trimmed,
+                    showApiKeyPrompt = false,
+                    snackbarMessage = if (trimmed.isNotEmpty()) "API key saved." else "API key cleared."
+                )
+            }
+        }
+    }
+
+    fun dismissApiKeyPrompt() {
+        _uiState.update { it.copy(showApiKeyPrompt = false) }
+    }
+
+    fun openApiKeyPrompt() {
+        _uiState.update { it.copy(showApiKeyPrompt = true) }
     }
 
     private fun observePreferences() {

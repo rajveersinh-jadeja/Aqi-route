@@ -32,6 +32,7 @@ class PreferencesRepository(private val context: Context) {
         val MONITORED_LOCATIONS_JSON = stringPreferencesKey("monitored_locations_json")
         val ALERT_HISTORY_JSON = stringPreferencesKey("alert_history_json")
         val ACTIVE_LOCATION_ID = stringPreferencesKey("active_location_id")
+        val GEMINI_API_KEY = stringPreferencesKey("gemini_api_key")
     }
 
     val alertSettingsFlow: Flow<AlertSettings> = context.airPulseDataStore.data.map { prefs ->
@@ -61,6 +62,10 @@ class PreferencesRepository(private val context: Context) {
         prefs[Keys.ACTIVE_LOCATION_ID]
     }
 
+    val apiKeyFlow: Flow<String> = context.airPulseDataStore.data.map { prefs ->
+        prefs[Keys.GEMINI_API_KEY].orEmpty()
+    }
+
     suspend fun getAlertSettingsSnapshot(): AlertSettings = alertSettingsFlow.first()
 
     suspend fun getMonitoredLocationsSnapshot(): List<MonitoredLocation> = monitoredLocationsFlow.first()
@@ -83,6 +88,10 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setActiveLocationId(id: String) {
         context.airPulseDataStore.edit { it[Keys.ACTIVE_LOCATION_ID] = id }
+    }
+
+    suspend fun updateApiKey(apiKey: String) {
+        context.airPulseDataStore.edit { it[Keys.GEMINI_API_KEY] = apiKey.trim() }
     }
 
     suspend fun addOrUpdateLocation(location: MonitoredLocation) {
