@@ -43,7 +43,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.ui.components.ApiKeyPromptDialog
 import com.example.ui.screens.AdviceScreen
 import com.example.ui.screens.AlertsScreen
 import com.example.ui.screens.AqiMapScreen
@@ -266,13 +265,6 @@ fun AirPulseApp(
                     }
                 }
             }
-        }
-        if (state.showApiKeyPrompt) {
-            ApiKeyPromptDialog(
-                initialKey = state.apiKey,
-                onSave = viewModel::saveApiKey,
-                onDismiss = viewModel::dismissApiKeyPrompt
-            )
         }
     }
 }
