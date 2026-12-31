@@ -1,6 +1,19 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -426,29 +439,62 @@ private fun RoutePlannerTopCard(
     onModeChange: (TravelMode) -> Unit,
     onGenerateRoute: () -> Unit
 ) {
+    var isExpanded by remember(state.activeRouteField, state.routeOptions.isEmpty()) {
+        mutableStateOf(state.activeRouteField != null || state.routeOptions.isEmpty())
+    }
     Surface(
         shape = RoundedCornerShape(18.dp),
-        color = Color.White,
+        color = Color.White.copy(alpha = 0.97f),
         shadowElevation = 8.dp,
         modifier = Modifier
             .fillMaxWidth()
             .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
+            .animateContentSize(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                )
+            )
+            .pointerInput(state.routeOptions.isNotEmpty()) {
+                detectVerticalDragGestures { _, dragAmount ->
+                    if (dragAmount < -18f && state.routeOptions.isNotEmpty()) isExpanded = false
+                    if (dragAmount > 18f) isExpanded = true
+                }
+            }
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+               modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(enabled = state.routeOptions.isNotEmpty()) {
+                        isExpanded = !isExpanded
+                    },
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "Directions",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(start = 4.dp)
-                )
+               Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 4.dp)
+                ) {
+                    Text(
+                        text = "Directions",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    if (!isExpanded) {
+                        Text(
+                            text = "${state.routeOrigin?.name ?: "Start"} \u2192 ${state.routeDestination?.name ?: "Destination"}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+               }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(
                         onClick = onSwap,
@@ -460,6 +506,18 @@ private fun RoutePlannerTopCard(
                             imageVector = Icons.Default.SwapVert,
                             contentDescription = "Swap start and destination",
                             tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    IconButton(
+                        onClick = { isExpanded = !isExpanded },
+                        modifier = Modifier
+                            .size(40.dp)
+                            .testTag("toggle_route_expand_button")
+                    ) {
+                        Icon(
+                            imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            contentDescription = if (isExpanded) "Collapse directions" else "Expand directions",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     IconButton(
@@ -476,7 +534,22 @@ private fun RoutePlannerTopCard(
                     }
                 }
             }
-
+            AnimatedVisibility(
+                visible = isExpanded,
+                enter = expandVertically(
+                    spring(
+                        dampingRatio = Spring.DampingRatioNoBouncy,
+                        stiffness = Spring.StiffnessMediumLow
+                    )
+                ) + fadeIn(),
+                exit = shrinkVertically(
+                    spring(
+                        dampingRatio = Spring.DampingRatioNoBouncy,
+                        stiffness = Spring.StiffnessMediumLow
+                    )
+                ) + fadeOut()
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -652,6 +725,8 @@ private fun RoutePlannerTopCard(
                         .testTag("generate_route_button")
                 ) {
                     Text("Generate Route")
+                }
+            }
                 }
             }
         }
