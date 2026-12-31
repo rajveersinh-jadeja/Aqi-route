@@ -14,12 +14,15 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.HealthAndSafety
-import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.outlined.HealthAndSafety
-import androidx.compose.material.icons.outlined.Map
-import androidx.compose.material.icons.outlined.Notifications
+import com.adamglin.PhosphorIcons
+import com.adamglin.phosphoricons.Fill
+import com.adamglin.phosphoricons.Regular
+import com.adamglin.phosphoricons.fill.Bell
+import com.adamglin.phosphoricons.fill.MapTrifold
+import com.adamglin.phosphoricons.fill.ShieldCheck
+import com.adamglin.phosphoricons.regular.Bell
+import com.adamglin.phosphoricons.regular.MapTrifold
+import com.adamglin.phosphoricons.regular.ShieldCheck
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -102,20 +105,20 @@ fun AirPulseApp(
             NavItemSpec(
                 destination = AppDestination.MAP,
                 label = "Map",
-                selectedIcon = Icons.Filled.Map,
-                unselectedIcon = Icons.Outlined.Map
+                selectedIcon = PhosphorIcons.Fill.MapTrifold,
+unselectedIcon = PhosphorIcons.Regular.MapTrifold
             ),
             NavItemSpec(
                 destination = AppDestination.ADVICE,
                 label = "Advice",
-                selectedIcon = Icons.Filled.HealthAndSafety,
-                unselectedIcon = Icons.Outlined.HealthAndSafety
+                selectedIcon = PhosphorIcons.Fill.ShieldCheck,
+unselectedIcon = PhosphorIcons.Regular.ShieldCheck
             ),
             NavItemSpec(
                 destination = AppDestination.ALERTS,
                 label = "Alerts",
-                selectedIcon = Icons.Filled.Notifications,
-                unselectedIcon = Icons.Outlined.Notifications
+                selectedIcon = PhosphorIcons.Fill.Bell,
+unselectedIcon = PhosphorIcons.Regular.Bell
             )
         )
     }
