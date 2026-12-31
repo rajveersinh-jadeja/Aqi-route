@@ -1,5 +1,14 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.togetherWith
+import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.runtime.mutableIntStateOf
+import kotlin.math.roundToInt
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
@@ -932,7 +941,24 @@ private fun CompactPlaceBottomCard(
     modifier: Modifier = Modifier
 ) {
     val snapshot = state.activeSnapshot
-    val category = snapshot?.category ?: AqiCategory.GOOD
+    val forecast = snapshot?.hourlyForecast.orEmpty()
+var selectedHourIndex by remember(snapshot?.location?.id, snapshot?.updatedEpochMs) {
+    mutableIntStateOf(0)
+}
+val safeIndex = if (forecast.isNotEmpty()) selectedHourIndex.coerceIn(0, forecast.lastIndex) else 0
+val selectedPoint = forecast.getOrNull(safeIndex)
+val displayedAqi = if (safeIndex == 0) snapshot?.usAqi else selectedPoint?.usAqi
+val category = displayedAqi?.let { AqiCategory.fromUsAqi(it) } ?: AqiCategory.GOOD
+val accentColor by animateColorAsState(
+    targetValue = category.accentColor,
+    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+    label = "aqiAccent"
+)
+val subtitleText = if (safeIndex == 0 || selectedPoint == null) {
+    state.quickVerdict
+} else {
+    "${selectedPoint.hourLabel}  •  PM2.5 ${"%.1f".format(selectedPoint.pm25)} µg/m³  •  O₃ ${"%.0f".format(selectedPoint.ozone)}"
+}
 
     Surface(
         modifier = modifier
@@ -969,7 +995,7 @@ private fun CompactPlaceBottomCard(
                         .size(52.dp)
                         .clip(RoundedCornerShape(14.dp))
                         .background(
-                            if (snapshot != null) category.accentColor.copy(alpha = 0.12f)
+                            if (snapshot != null) accentColor.copy(alpha = 0.12f)
                             else MaterialTheme.colorScheme.surfaceVariant
                         ),
                     contentAlignment = Alignment.Center
@@ -978,12 +1004,18 @@ private fun CompactPlaceBottomCard(
                         CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                     } else {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                text = snapshot?.usAqi?.toString() ?: "--",
+              AnimatedContent(
+    targetState = displayedAqi,
+    transitionSpec = { fadeIn() togetherWith fadeOut() },
+    label = "aqiCounter"
+) { aqiValue ->
+                  Text(
+                                text = aqiValue?.toString() ?: "--",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = category.accentColor
+                                color = accentColor
                             )
+                        }
                             Text(
                                 text = "AQI",
                                 style = MaterialTheme.typography.labelSmall,
@@ -1011,7 +1043,7 @@ private fun CompactPlaceBottomCard(
                         }
                     }
                     Text(
-                        text = state.quickVerdict,
+                        text = subtitleText,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
@@ -1019,6 +1051,54 @@ private fun CompactPlaceBottomCard(
                     )
                 }
             }
+if (forecast.size > 1) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        IconButton(
+            onClick = { if (safeIndex > 0) selectedHourIndex = safeIndex - 1 },
+            enabled = safeIndex > 0,
+            modifier = Modifier.size(32.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.ChevronLeft,
+                contentDescription = "Previous hour",
+                modifier = Modifier.size(18.dp)
+            )
+        }
+        Slider(
+            value = safeIndex.toFloat(),
+            onValueChange = { selectedHourIndex = it.roundToInt() },
+            valueRange = 0f..forecast.lastIndex.toFloat(),
+            colors = SliderDefaults.colors(
+                thumbColor = accentColor,
+                activeTrackColor = accentColor,
+                inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            ),
+            modifier = Modifier.weight(1f)
+        )
+        IconButton(
+            onClick = { if (safeIndex < forecast.lastIndex) selectedHourIndex = safeIndex + 1 },
+            enabled = safeIndex < forecast.lastIndex,
+            modifier = Modifier.size(32.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.ChevronRight,
+                contentDescription = "Next hour",
+                modifier = Modifier.size(18.dp)
+            )
+        }
+        Text(
+            text = if (safeIndex == 0) "Now" else selectedPoint?.hourLabel.orEmpty(),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = accentColor,
+            modifier = Modifier.widthIn(min = 42.dp)
+        )
+    }
+}
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
