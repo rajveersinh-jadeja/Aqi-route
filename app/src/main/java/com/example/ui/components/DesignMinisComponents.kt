@@ -158,8 +158,8 @@ fun <T> MiniSegmentedTabs(
                 .width(segmentWidth)
                 .fillMaxHeight()
                 .clip(RoundedCornerShape(9.dp))
-                .background(Color.White)
-                .border(0.5.dp, Color.Black.copy(alpha = 0.06f), RoundedCornerShape(9.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(9.dp))
         )
         Row(modifier = Modifier.fillMaxWidth()) {
             items.forEachIndexed { index, item ->
@@ -205,7 +205,7 @@ fun MiniAccordion(
             .fillMaxWidth()
             .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(16.dp),
-        color = Color.White
+        color = MaterialTheme.colorScheme.surface
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
