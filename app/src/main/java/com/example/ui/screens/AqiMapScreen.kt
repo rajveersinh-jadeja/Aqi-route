@@ -839,7 +839,7 @@ private fun RouteSummaryBottomCard(
                             accentColor = route.category.accentColor,
                             direction = if (state.selectedRouteIndex == 0) RouteTurnDirection.STRAIGHT else RouteTurnDirection.RIGHT,
                             aqiValue = route.averageAqi,
-                            modifier = Modifier.width(132.dp)
+                            modifier = Modifier.width(148.dp)
                         )
                         Column(
                             modifier = Modifier.weight(1f),
