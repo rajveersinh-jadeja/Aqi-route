@@ -1,6 +1,9 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.background
+import com.example.ui.components.MiniHoldToDeleteButton
+import com.example.ui.components.MiniSlider
+import com.example.ui.components.MiniToggleSwitch
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -304,7 +307,7 @@ fun AlertsScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            Switch(
+                            MiniToggleSwitch(
                                 checked = settings.alertsEnabled,
                                 onCheckedChange = onToggleAlertsEnabled,
                                 modifier = Modifier.testTag("alerts_master_switch")
@@ -336,17 +339,13 @@ fun AlertsScreen(
                                 }
                             }
 
-                            Slider(
-                                value = settings.thresholdAqi.toFloat(),
-                                onValueChange = { onThresholdChanged(it.roundToInt()) },
-                                valueRange = 50f..300f,
-                                steps = 24,
-                                colors = SliderDefaults.colors(
-                                    thumbColor = thresholdCategory.accentColor,
-                                    activeTrackColor = thresholdCategory.accentColor
-                                ),
-                                modifier = Modifier.testTag("alert_threshold_slider")
-                            )
+                           MiniSlider(
+                            value = settings.thresholdAqi.toFloat(),
+                            valueRange = 50f..300f,
+                            onValueChange = { onThresholdChanged(it.roundToInt()) },
+                            accentColor = thresholdCategory.accentColor,
+                            modifier = Modifier.testTag("alert_threshold_slider")
+                        )
                         }
 
                         Row(
@@ -407,12 +406,12 @@ fun AlertsScreen(
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onBackground
                         )
-                        TextButton(
-                            onClick = onClearAlertHistory,
+                        MiniHoldToDeleteButton(
+                            label = "Hold to clear",
+                            deletedLabel = "Cleared",
+                            onConfirmed = onClearAlertHistory,
                             modifier = Modifier.testTag("clear_alert_history_button")
-                        ) {
-                            Text("Clear")
-                        }
+                        )
                     }
                 }
 
