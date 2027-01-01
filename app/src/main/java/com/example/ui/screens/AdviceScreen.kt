@@ -1,6 +1,8 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.background
+import com.example.ui.components.MiniAccordion
+import com.example.ui.components.MiniCopyButton
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -136,6 +138,13 @@ fun AdviceScreen(
                                         AqiStatusPill(category = category, compact = true)
                                     }
                                 }
+                                    if (snapshot != null) {
+                                        MiniCopyButton(
+                                            textToCopy = "${state.activeLocation.name}: AQI ${snapshot.usAqi} (${category.shortLabel})",
+                                            label = "Copy",
+                                            copiedLabel = "Copied"
+                                        )
+                                    }
                                 IconButton(
                                     onClick = onRefresh,
                                     modifier = Modifier
@@ -338,56 +347,16 @@ private fun OutdoorActivityCard(advice: OutdoorActivityAdvice) {
 
 @Composable
 private fun HealthPrecautionCard(precaution: HealthPrecaution) {
-    val urgencyColor = when (precaution.urgency) {
-        PrecautionUrgency.ESSENTIAL -> AqiUnhealthyColor
-        PrecautionUrgency.RECOMMENDED -> AqiModerateColor
-        PrecautionUrgency.ROUTINE -> AqiGoodColor
-    }
-    val urgencyIcon = when (precaution.urgency) {
-        PrecautionUrgency.ESSENTIAL -> Icons.Default.Warning
-        PrecautionUrgency.RECOMMENDED -> Icons.Default.Shield
-        PrecautionUrgency.ROUTINE -> Icons.Default.CheckCircle
-    }
-
-    Surface(
-        shape = MaterialTheme.shapes.large,
-        color = Color.White,
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(0.75.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
-            .testTag("precaution_card_${precaution.id}")
+    MiniAccordion(
+        title = precaution.title,
+        subtitle = precaution.tag,
+        initiallyExpanded = precaution.urgency == PrecautionUrgency.ESSENTIAL,
+        modifier = Modifier.testTag("precaution_card_${precaution.id}")
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.Top
-        ) {
-            Icon(
-                imageVector = urgencyIcon,
-                contentDescription = precaution.tag,
-                tint = urgencyColor,
-                modifier = Modifier
-                    .padding(top = 2.dp)
-                    .size(20.dp)
-            )
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp)
-            ) {
-                Text(
-                    text = precaution.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = precaution.detail,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+        Text(
+            text = precaution.detail,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
