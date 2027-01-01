@@ -93,7 +93,7 @@ fun AdviceScreen(
             item {
                 Surface(
                     shape = MaterialTheme.shapes.large,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.surface,
                     modifier = Modifier
                         .fillMaxWidth()
                         .border(0.75.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
@@ -210,7 +210,7 @@ fun AdviceScreen(
                         val isSelected = profile == selectedProfile
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else Color.White,
+                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
                                 .border(
@@ -278,7 +278,7 @@ private fun OutdoorActivityCard(advice: OutdoorActivityAdvice) {
 
     Surface(
         shape = MaterialTheme.shapes.large,
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         modifier = Modifier
             .fillMaxWidth()
             .border(0.75.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
