@@ -2,7 +2,6 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Clean Apple Maps / iOS Light Palette (normal, crisp, zero neon)
 val AppleSystemGroupedBg = Color(0xFFF2F2F7)
 val ApplePureWhite = Color(0xFFFFFFFF)
 val AppleSubtleFill = Color(0xFFEBEBF0)
@@ -19,7 +18,19 @@ val AppleSystemBlueSoft = Color(0xFFE8F2FF)
 val AppleSystemTeal = Color(0xFF2B8A78)
 val AppleSystemTealSoft = Color(0xFFE6F4F1)
 
-// Clean, natural Apple Weather / EPA AQI Colors (no neon saturation)
+val DarkCanvasBg = Color(0xFF161618)
+val DarkSurface = Color(0xFF1E1E21)
+val DarkSurfaceElevated = Color(0xFF26262A)
+val DarkSurfaceSubtle = Color(0xFF2D2D32)
+val DarkHairline = Color(0xFF2E2E33)
+val DarkGrabHandle = Color(0xFF48484D)
+
+val DarkLabelPrimary = Color(0xFFF2F2F4)
+val DarkLabelSecondary = Color(0xFF98989F)
+
+val DarkAccentBlue = Color(0xFF5B9BF0)
+val DarkAccentBlueSoft = Color(0xFF202C3D)
+
 val AqiGoodColor = Color(0xFF34C759)
 val AqiModerateColor = Color(0xFFE0A800)
 val AqiSensitiveColor = Color(0xFFF58220)
