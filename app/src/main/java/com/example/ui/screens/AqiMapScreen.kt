@@ -190,7 +190,7 @@ fun AqiMapScreen(
             ) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = Color.White.copy(alpha = 0.96f),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
                     shadowElevation = 5.dp,
                     modifier = Modifier.border(
                         0.5.dp,
@@ -214,7 +214,7 @@ fun AqiMapScreen(
 
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = Color.White.copy(alpha = 0.96f),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
                     shadowElevation = 5.dp,
                     modifier = Modifier.border(
                         0.5.dp,
@@ -296,7 +296,7 @@ private fun ExploreSearchBar(
 ) {
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = Color.White.copy(alpha = 0.96f),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
         shadowElevation = 6.dp,
         modifier = Modifier
             .fillMaxWidth()
@@ -381,7 +381,7 @@ private fun ExploreSearchBar(
     ) {
         Surface(
             shape = RoundedCornerShape(16.dp),
-            color = Color.White,
+            color = MaterialTheme.colorScheme.surface,
             shadowElevation = 8.dp,
             modifier = Modifier
                 .fillMaxWidth()
@@ -459,7 +459,7 @@ private fun RoutePlannerTopCard(
     }
     Surface(
         shape = RoundedCornerShape(18.dp),
-        color = Color.White.copy(alpha = 0.97f),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
         shadowElevation = 8.dp,
         modifier = Modifier
             .fillMaxWidth()
@@ -770,7 +770,7 @@ private fun RouteSummaryBottomCard(
             .shadow(10.dp, RoundedCornerShape(22.dp))
             .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp)),
         shape = RoundedCornerShape(22.dp),
-        color = Color.White
+        color = MaterialTheme.colorScheme.surface
     ) {
         Column(
             modifier = Modifier
@@ -925,7 +925,7 @@ val subtitleText = if (safeIndex == 0 || selectedPoint == null) {
             .shadow(10.dp, RoundedCornerShape(22.dp))
             .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp)),
         shape = RoundedCornerShape(22.dp),
-        color = Color.White
+        color = MaterialTheme.colorScheme.surface
     ) {
         Column(
             modifier = Modifier
