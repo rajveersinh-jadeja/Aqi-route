@@ -88,7 +88,12 @@ import com.example.domain.MonitoredLocation
 import com.example.domain.TravelMode
 import com.example.ui.AirPulseUiState
 import com.example.ui.RouteField
+import com.example.ui.components.AqiRouteNavWidget
 import com.example.ui.components.AqiStatusPill
+import com.example.ui.components.MiniCopyButton
+import com.example.ui.components.MiniProgressBar
+import com.example.ui.components.MiniSegmentedTabs
+import com.example.ui.components.RouteTurnDirection
 import com.example.ui.components.MapLibreAqiMapView
 import com.example.ui.theme.AppleGrabHandle
 import com.example.ui.theme.AppleSystemBlue
@@ -681,48 +686,13 @@ private fun RoutePlannerTopCard(
                 }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                TravelMode.entries.forEach { mode ->
-                    val selected = state.travelMode == mode
-                    val icon = when (mode) {
-                        TravelMode.WALK -> Icons.AutoMirrored.Filled.DirectionsWalk
-                        TravelMode.BIKE -> Icons.AutoMirrored.Filled.DirectionsBike
-                        TravelMode.DRIVE -> Icons.Default.DirectionsCar
-                    }
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(40.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .clickable { onModeChange(mode) }
-                            .testTag("travel_mode_${mode.name.lowercase()}")
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = mode.label,
-                                tint = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(5.dp))
-                            Text(
-                                text = mode.label,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    }
-                }
-            }
+            MiniSegmentedTabs(
+                items = TravelMode.entries,
+                selectedIndex = TravelMode.entries.indexOf(state.travelMode).coerceAtLeast(0),
+                labelFor = { it.label },
+                onSelect = { idx -> onModeChange(TravelMode.entries[idx]) },
+                modifier = Modifier.testTag("travel_mode_tabs")
+            )
 
             if (state.routeOrigin != null && state.routeDestination != null && state.routeOptions.isEmpty() && !state.isGeneratingRoute) {
                 Button(
@@ -846,67 +816,56 @@ private fun RouteSummaryBottomCard(
                 state.selectedRoute != null -> {
                     val route = state.selectedRoute!!
                     if (state.routeOptions.size > 1) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            state.routeOptions.forEachIndexed { idx, opt ->
-                                val selected = idx == state.selectedRouteIndex
-                                Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .clickable { onSelectRouteOption(idx) }
-                                        .testTag("route_option_$idx")
-                                ) {
-                                    Column(
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally
-                                    ) {
-                                        Text(
-                                            text = opt.label,
-                                            style = MaterialTheme.typography.labelLarge,
-                                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Text(
-                                            text = "AQI ${opt.averageAqi} • ${RouteApiClient.formatDuration(opt.durationSeconds)}",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = opt.category.accentColor
-                                        )
-                                    }
-                                }
-                            }
-                        }
+                        MiniSegmentedTabs(
+                            items = state.routeOptions,
+                            selectedIndex = state.selectedRouteIndex.coerceIn(0, state.routeOptions.lastIndex),
+                            labelFor = { "${it.label} · ${it.averageAqi}" },
+                            onSelect = onSelectRouteOption,
+                            modifier = Modifier.testTag("route_options_tabs")
+                        )
                     }
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        AqiRouteNavWidget(
+                            caption = route.label,
+                            title = state.routeDestination?.name ?: "Destination",
+                            distanceLabel = RouteApiClient.formatDistance(route.distanceMeters),
+                            progress = 0.25f,
+                            accentColor = route.category.accentColor,
+                            direction = if (state.selectedRouteIndex == 0) RouteTurnDirection.STRAIGHT else RouteTurnDirection.RIGHT,
+                            aqiValue = route.averageAqi,
+                            modifier = Modifier.width(132.dp)
+                        )
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             Text(
-                                text = "${RouteApiClient.formatDuration(route.durationSeconds)}  •  ${RouteApiClient.formatDistance(route.distanceMeters)}",
+                                text = RouteApiClient.formatDuration(route.durationSeconds),
                                 style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
+                            AqiStatusPill(category = route.category, compact = true)
+                            MiniProgressBar(
+                                label = "Peak ${route.peakAqi}",
+                                valueText = "Avg ${route.averageAqi}",
+                                progress = (route.averageAqi / 300f).coerceIn(0f, 1f),
+                                accentColor = route.category.accentColor
+                            )
                             Text(
-                                text = "Route Avg AQI ${route.averageAqi} (Peak ${route.peakAqi})",
+                                text = route.adviceNote,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = route.category.accentColor,
-                                fontWeight = FontWeight.SemiBold
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
-                        AqiStatusPill(category = route.category, compact = true)
                     }
-
-                    Text(
-                        text = route.adviceNote,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
 
                     Button(
                         onClick = onClearRoute,
@@ -1040,6 +999,13 @@ val subtitleText = if (safeIndex == 0 || selectedPoint == null) {
                         )
                         if (snapshot != null) {
                             AqiStatusPill(category = category, compact = true)
+                        }
+                        if (displayedAqi != null) {
+                            MiniCopyButton(
+                                textToCopy = "${state.activeLocation.name}: AQI $displayedAqi (${category.shortLabel})",
+                                label = "Copy",
+                                copiedLabel = "Copied"
+                            )
                         }
                     }
                     Text(
