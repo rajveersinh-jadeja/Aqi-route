@@ -166,7 +166,7 @@ unselectedIcon = PhosphorIcons.Regular.Bell
                             color = MaterialTheme.colorScheme.outlineVariant
                         )
                         NavigationBar(
-                            containerColor = Color.White,
+                            containerColor = MaterialTheme.colorScheme.surface,
                             tonalElevation = 0.dp
                         ) {
                             navItems.forEach { item ->
@@ -203,7 +203,7 @@ unselectedIcon = PhosphorIcons.Regular.Bell
             ) {
                 if (useNavRail) {
                     NavigationRail(
-                        containerColor = Color.White.copy(alpha = 0.76f),
+                        containerColor = MaterialTheme.colorScheme.surface,
                         modifier = Modifier.fillMaxHeight()
                     ) {
                         navItems.forEach { item ->
