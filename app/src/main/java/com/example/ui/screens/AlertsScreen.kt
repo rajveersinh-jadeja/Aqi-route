@@ -143,7 +143,7 @@ fun AlertsScreen(
 
                 Surface(
                     shape = MaterialTheme.shapes.large,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.surface,
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(MaterialTheme.shapes.large)
@@ -236,7 +236,7 @@ fun AlertsScreen(
                 item {
                     Surface(
                         shape = MaterialTheme.shapes.large,
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.surface,
                         modifier = Modifier
                             .fillMaxWidth()
                             .border(1.dp, AqiSensitiveColor.copy(alpha = 0.45f), MaterialTheme.shapes.large)
@@ -281,7 +281,7 @@ fun AlertsScreen(
             item {
                 Surface(
                     shape = MaterialTheme.shapes.large,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.surface,
                     modifier = Modifier
                         .fillMaxWidth()
                         .border(0.75.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
@@ -431,7 +431,7 @@ fun AlertsScreen(
                 showAddDialog = false
                 onSearchQueryChange("")
             },
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
             title = { Text("Add Location", style = MaterialTheme.typography.titleLarge) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -518,7 +518,7 @@ private fun AlertHistoryRow(event: AlertEvent) {
     val category = AqiCategory.fromUsAqi(event.usAqi)
     Surface(
         shape = MaterialTheme.shapes.medium,
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         modifier = Modifier
             .fillMaxWidth()
             .border(0.75.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium)
