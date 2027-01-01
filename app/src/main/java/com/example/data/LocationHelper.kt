@@ -19,8 +19,15 @@ import kotlin.coroutines.resume
 
 class LocationHelper(private val context: Context) {
 
-    fun hasLocationPermission(): Boolean {
+    fun hasFineLocationPermission(): Boolean {
         return ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    fun hasLocationPermission(): Boolean {
+        return hasFineLocationPermission() || ContextCompat.checkSelfPermission(
             context,
             Manifest.permission.ACCESS_COARSE_LOCATION
         ) == PackageManager.PERMISSION_GRANTED
@@ -33,12 +40,17 @@ class LocationHelper(private val context: Context) {
         }
 
         val fusedClient = LocationServices.getFusedLocationProviderClient(context)
+        val priority = if (hasFineLocationPermission()) {
+            Priority.PRIORITY_HIGH_ACCURACY
+        } else {
+            Priority.PRIORITY_BALANCED_POWER_ACCURACY
+        }
 
         val androidLocation = suspendCancellableCoroutine<android.location.Location?> { cont ->
             val tokenSource = CancellationTokenSource()
             cont.invokeOnCancellation { tokenSource.cancel() }
 
-            fusedClient.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, tokenSource.token)
+            fusedClient.getCurrentLocation(priority, tokenSource.token)
                 .addOnSuccessListener { loc ->
                     if (loc != null) {
                         if (cont.isActive) cont.resume(loc)
@@ -63,7 +75,7 @@ class LocationHelper(private val context: Context) {
                 }
         } ?: return Result.failure(IllegalStateException("Unable to determine device location right now"))
 
-        val (city, region, country) = reverseGeocode(
+        val (placeName, region, country) = reverseGeocode(
             androidLocation.latitude,
             androidLocation.longitude
         )
@@ -71,7 +83,7 @@ class LocationHelper(private val context: Context) {
         return Result.success(
             MonitoredLocation(
                 id = "gps_current",
-                name = city,
+                name = placeName,
                 region = region,
                 country = country,
                 latitude = androidLocation.latitude,
@@ -96,13 +108,24 @@ class LocationHelper(private val context: Context) {
                     geocoder.getFromLocation(lat, lon, 1) ?: emptyList()
                 }
                 val first = addresses.firstOrNull()
-                val city = first?.locality
-                    ?: first?.subAdminArea
-                    ?: first?.adminArea
-                    ?: "My Location"
-                val region = first?.adminArea ?: ""
+                val streetOrArea = listOfNotNull(
+                    first?.thoroughfare?.takeIf { it.isNotBlank() },
+                    first?.subLocality?.takeIf { it.isNotBlank() }
+                ).distinct().joinToString(", ")
+                val city = first?.locality ?: first?.subAdminArea ?: ""
+                val placeName = when {
+                    streetOrArea.isNotBlank() -> streetOrArea
+                    !first?.featureName.isNullOrBlank() && first?.featureName != first?.countryName -> first!!.featureName
+                    city.isNotBlank() -> city
+                    !first?.adminArea.isNullOrBlank() -> first!!.adminArea
+                    else -> "My Location"
+                }
+                val region = listOfNotNull(
+                    city.takeIf { it.isNotBlank() && it != placeName },
+                    first?.adminArea?.takeIf { it.isNotBlank() && it != placeName }
+                ).distinct().joinToString(", ")
                 val country = first?.countryName ?: ""
-                Triple(city, region, country)
+                Triple(placeName, region, country)
             }.getOrElse {
                 Triple("My Location", "", "")
             }
