@@ -65,9 +65,11 @@ fun AirPulseApp(
     val snackbarHostState = remember { SnackbarHostState() }
 
     val locationPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { granted ->
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
         viewModel.refreshPermissionStates()
+        val granted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+            permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
         if (granted) {
             viewModel.locateUserDevice()
         } else {
@@ -89,6 +91,12 @@ fun AirPulseApp(
         if (msg != null) {
             snackbarHostState.showSnackbar(msg)
             viewModel.clearSnackbar()
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (state.hasLocationPermission) {
+            viewModel.locateUserDevice()
         }
     }
 
@@ -127,7 +135,12 @@ unselectedIcon = PhosphorIcons.Regular.Bell
         if (state.hasLocationPermission) {
             viewModel.locateUserDevice()
         } else {
-            locationPermissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+            locationPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
         }
     }
 
