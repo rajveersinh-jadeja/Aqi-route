@@ -6,6 +6,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Slider
+import com.example.ui.components.MiniSlider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.runtime.mutableIntStateOf
 import kotlin.math.roundToInt
@@ -1034,17 +1035,13 @@ if (forecast.size > 1) {
                 modifier = Modifier.size(18.dp)
             )
         }
-        Slider(
-            value = safeIndex.toFloat(),
-            onValueChange = { selectedHourIndex = it.roundToInt() },
-            valueRange = 0f..forecast.lastIndex.toFloat(),
-            colors = SliderDefaults.colors(
-                thumbColor = accentColor,
-                activeTrackColor = accentColor,
-                inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHigh
-            ),
-            modifier = Modifier.weight(1f)
-        )
+       MiniSlider(
+                    value = safeIndex.toFloat(),
+                    valueRange = 0f..forecast.lastIndex.toFloat(),
+                    onValueChange = { selectedHourIndex = it.roundToInt() },
+                    accentColor = accentColor,
+                    modifier = Modifier.weight(1f)
+                )
         IconButton(
             onClick = { if (safeIndex < forecast.lastIndex) selectedHourIndex = safeIndex + 1 },
             enabled = safeIndex < forecast.lastIndex,
