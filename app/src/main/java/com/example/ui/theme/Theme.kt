@@ -3,6 +3,7 @@ package com.example.ui.theme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -36,6 +37,34 @@ private val AppleLightColorScheme = lightColorScheme(
     onError = Color.White
 )
 
+private val AirPulseDarkColorScheme = darkColorScheme(
+    primary = DarkAccentBlue,
+    onPrimary = Color(0xFF0D1117),
+    primaryContainer = DarkAccentBlueSoft,
+    onPrimaryContainer = Color(0xFFD6E6FF),
+    secondary = Color(0xFF8E8E93),
+    onSecondary = Color(0xFF161618),
+    secondaryContainer = DarkSurfaceElevated,
+    onSecondaryContainer = DarkLabelPrimary,
+    tertiary = AqiModerateColor,
+    onTertiary = Color(0xFF161618),
+    background = DarkCanvasBg,
+    onBackground = DarkLabelPrimary,
+    surface = DarkSurface,
+    onSurface = DarkLabelPrimary,
+    surfaceVariant = DarkSurfaceElevated,
+    onSurfaceVariant = DarkLabelSecondary,
+    surfaceContainerLowest = DarkCanvasBg,
+    surfaceContainerLow = DarkSurface,
+    surfaceContainer = DarkSurface,
+    surfaceContainerHigh = DarkSurfaceElevated,
+    surfaceContainerHighest = DarkSurfaceSubtle,
+    outline = DarkGrabHandle,
+    outlineVariant = DarkHairline,
+    error = Color(0xFFE05D59),
+    onError = Color(0xFF161618)
+)
+
 val AirPulseShapes = Shapes(
     small = RoundedCornerShape(10.dp),
     medium = RoundedCornerShape(14.dp),
@@ -45,10 +74,11 @@ val AirPulseShapes = Shapes(
 
 @Composable
 fun AirPulseTheme(
+    darkTheme: Boolean = true,
     content: @Composable () -> Unit
 ) {
     MaterialTheme(
-        colorScheme = AppleLightColorScheme,
+        colorScheme = if (darkTheme) AirPulseDarkColorScheme else AppleLightColorScheme,
         typography = AirPulseTypography,
         shapes = AirPulseShapes,
         content = content
