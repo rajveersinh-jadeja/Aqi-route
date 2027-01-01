@@ -93,12 +93,63 @@ class AirQualityApiClient {
         withContext(Dispatchers.IO) {
             val trimmed = query.trim()
             if (trimmed.length < 2) return@withContext Result.success(emptyList())
+            val photonResult = runCatching { searchPhotonPlaces(trimmed) }
+            if (photonResult.isSuccess && photonResult.getOrNull()?.isNotEmpty() == true) {
+                return@withContext photonResult
+            }
             val nominatimResult = runCatching { searchNominatimPlaces(trimmed) }
             if (nominatimResult.isSuccess && nominatimResult.getOrNull()?.isNotEmpty() == true) {
                 return@withContext nominatimResult
             }
             searchOpenMeteoCities(trimmed)
         }
+
+    private fun searchPhotonPlaces(query: String): List<MonitoredLocation> {
+        val url = "https://photon.komoot.io/api/".toHttpUrl().newBuilder()
+            .addQueryParameter("q", query)
+            .addQueryParameter("limit", "10")
+            .addQueryParameter("lang", "en")
+            .build()
+
+        val body = executeGet(url.toString())
+        val root = JSONObject(body)
+        val features = root.optJSONArray("features") ?: return emptyList()
+        val locations = mutableListOf<MonitoredLocation>()
+        for (i in 0 until features.length()) {
+            val feature = features.optJSONObject(i) ?: continue
+            val geometry = feature.optJSONObject("geometry") ?: continue
+            val coords = geometry.optJSONArray("coordinates") ?: continue
+            if (coords.length() < 2) continue
+            val lon = coords.optDouble(0)
+            val lat = coords.optDouble(1)
+            val props = feature.optJSONObject("properties") ?: continue
+            val name = props.optString("name", "").ifBlank {
+                props.optString("street", "").ifBlank {
+                    props.optString("city", "Unknown")
+                }
+            }
+            val region = listOfNotNull(
+                props.optString("street").takeIf { it.isNotBlank() && it != name },
+                props.optString("district").takeIf { it.isNotBlank() && it != name },
+                props.optString("locality").takeIf { it.isNotBlank() && it != name },
+                props.optString("city").takeIf { it.isNotBlank() && it != name },
+                props.optString("state").takeIf { it.isNotBlank() && it != name }
+            ).distinct().joinToString(", ")
+            val country = props.optString("country", "")
+            val osmId = props.optLong("osm_id", i.toLong())
+            locations.add(
+                MonitoredLocation(
+                    id = "photon_${osmId}_$i",
+                    name = name,
+                    region = region,
+                    country = country,
+                    latitude = lat,
+                    longitude = lon
+                )
+            )
+        }
+        return locations
+    }
 
     private fun searchNominatimPlaces(query: String): List<MonitoredLocation> {
         val url = "https://nominatim.openstreetmap.org/search".toHttpUrl().newBuilder()
