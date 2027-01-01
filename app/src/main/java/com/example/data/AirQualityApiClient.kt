@@ -93,40 +93,91 @@ class AirQualityApiClient {
         withContext(Dispatchers.IO) {
             val trimmed = query.trim()
             if (trimmed.length < 2) return@withContext Result.success(emptyList())
-            runCatching {
-                val url = "https://geocoding-api.open-meteo.com/v1/search".toHttpUrl().newBuilder()
-                    .addQueryParameter("name", trimmed)
-                    .addQueryParameter("count", "8")
-                    .addQueryParameter("language", "en")
-                    .addQueryParameter("format", "json")
-                    .build()
-
-                val body = executeGet(url.toString())
-                val root = JSONObject(body)
-                val resultsArr = root.optJSONArray("results") ?: return@runCatching emptyList()
-                val locations = mutableListOf<MonitoredLocation>()
-                for (i in 0 until resultsArr.length()) {
-                    val item = resultsArr.getJSONObject(i)
-                    val lat = item.optDouble("latitude", Double.NaN)
-                    val lon = item.optDouble("longitude", Double.NaN)
-                    if (lat.isNaN() || lon.isNaN()) continue
-                    val name = item.optString("name", "Unknown")
-                    val region = item.optString("admin1", "")
-                    val country = item.optString("country", "")
-                    val id = "city_${item.optLong("id", i.toLong())}"
-                    locations.add(
-                        MonitoredLocation(
-                            id = id,
-                            name = name,
-                            region = region,
-                            country = country,
-                            latitude = lat,
-                            longitude = lon
-                        )
-                    )
-                }
-                locations
+            val nominatimResult = runCatching { searchNominatimPlaces(trimmed) }
+            if (nominatimResult.isSuccess && nominatimResult.getOrNull()?.isNotEmpty() == true) {
+                return@withContext nominatimResult
             }
+            searchOpenMeteoCities(trimmed)
+        }
+
+    private fun searchNominatimPlaces(query: String): List<MonitoredLocation> {
+        val url = "https://nominatim.openstreetmap.org/search".toHttpUrl().newBuilder()
+            .addQueryParameter("q", query)
+            .addQueryParameter("format", "jsonv2")
+            .addQueryParameter("addressdetails", "1")
+            .addQueryParameter("limit", "8")
+            .addQueryParameter("accept-language", "en")
+            .build()
+
+        val body = executeGet(url.toString())
+        val resultsArr = JSONArray(body)
+        val locations = mutableListOf<MonitoredLocation>()
+        for (i in 0 until resultsArr.length()) {
+            val item = resultsArr.getJSONObject(i)
+            val lat = item.optString("lat").toDoubleOrNull() ?: continue
+            val lon = item.optString("lon").toDoubleOrNull() ?: continue
+            val address = item.optJSONObject("address")
+            val displayName = item.optString("display_name", "")
+            val primaryName = item.optString("name", "").ifBlank {
+                displayName.substringBefore(",").trim().ifBlank { "Unknown" }
+            }
+            val cityOrDistrict = listOfNotNull(
+                address?.optString("suburb")?.takeIf { it.isNotBlank() && it != primaryName },
+                address?.optString("city")?.takeIf { it.isNotBlank() && it != primaryName }
+                    ?: address?.optString("town")?.takeIf { it.isNotBlank() && it != primaryName }
+                    ?: address?.optString("village")?.takeIf { it.isNotBlank() && it != primaryName },
+                address?.optString("state")?.takeIf { it.isNotBlank() && it != primaryName }
+            ).distinct().joinToString(", ")
+            val country = address?.optString("country", "") ?: ""
+            val id = "place_${item.optLong("place_id", i.toLong())}"
+            locations.add(
+                MonitoredLocation(
+                    id = id,
+                    name = primaryName,
+                    region = cityOrDistrict,
+                    country = country,
+                    latitude = lat,
+                    longitude = lon
+                )
+            )
+        }
+        return locations
+    }
+
+    private fun searchOpenMeteoCities(query: String): Result<List<MonitoredLocation>> =
+        runCatching {
+            val url = "https://geocoding-api.open-meteo.com/v1/search".toHttpUrl().newBuilder()
+                .addQueryParameter("name", query)
+                .addQueryParameter("count", "8")
+                .addQueryParameter("language", "en")
+                .addQueryParameter("format", "json")
+                .build()
+
+            val body = executeGet(url.toString())
+            val root = JSONObject(body)
+            val resultsArr = root.optJSONArray("results") ?: return@runCatching emptyList()
+            val locations = mutableListOf<MonitoredLocation>()
+            for (i in 0 until resultsArr.length()) {
+                val item = resultsArr.getJSONObject(i)
+                val lat = item.optDouble("latitude", Double.NaN)
+                val lon = item.optDouble("longitude", Double.NaN)
+                if (lat.isNaN() || lon.isNaN()) continue
+                val name = item.optString("name", "Unknown")
+                val region = item.optString("admin1", "")
+                val country = item.optString("country", "")
+                val id = "city_${item.optLong("id", i.toLong())}"
+                locations.add(
+                    MonitoredLocation(
+                        id = id,
+                        name = name,
+                        region = region,
+                        country = country,
+                        latitude = lat,
+                        longitude = lon
+                    )
+                )
+            }
+            locations
         }
 
     private fun parseSnapshot(root: JSONObject, location: MonitoredLocation): AirQualitySnapshot {
